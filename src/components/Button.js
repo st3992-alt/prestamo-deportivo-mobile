@@ -5,14 +5,23 @@ export default function Button({
   title,
   onPress,
   disabled = false,
+  buttonStyle,
+  textStyle,
 }) {
   return (
     <TouchableOpacity
-      style={[styles.button, disabled && styles.disabled]}
+      style={[
+        styles.button,
+        buttonStyle,
+        disabled && styles.disabled,
+      ]}
       onPress={onPress}
       disabled={disabled}
+      activeOpacity={0.8}
     >
-      <Text style={styles.text}>{title}</Text>
+      <Text style={[styles.text, textStyle]}>
+        {title}
+      </Text>
     </TouchableOpacity>
   );
 }
@@ -20,10 +29,11 @@ export default function Button({
 const styles = StyleSheet.create({
   button: {
     width: '100%',
-    padding: 14,
-    borderRadius: 8,
-    backgroundColor: '#2563eb',
+    height: 54,
+    borderRadius: 9,
+    backgroundColor: '#2860e9',
     alignItems: 'center',
+    justifyContent: 'center',
     marginTop: 8,
   },
   disabled: {
@@ -31,7 +41,7 @@ const styles = StyleSheet.create({
   },
   text: {
     color: '#fff',
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: 'bold',
   },
 });

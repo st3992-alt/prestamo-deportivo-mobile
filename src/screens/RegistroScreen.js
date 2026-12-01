@@ -19,6 +19,7 @@ export default function RegistroScreen({ navigation }) {
     matricula: '',
     email: '',
     password: '',
+    confirmPassword: '',
   });
 
   const [loading, setLoading] = useState(false);
@@ -37,14 +38,36 @@ export default function RegistroScreen({ navigation }) {
       return;
     }
 
+    if (form.password.length < 8) {
+      Alert.alert(
+        'Contraseña inválida',
+        'La contraseña debe tener mínimo 8 caracteres.'
+      );
+      return;
+    }
+
+    if (form.password !== form.confirmPassword) {
+      Alert.alert(
+        'Contraseñas diferentes',
+        'Las contraseñas no coinciden. Verifica que sean iguales.'
+      );
+      return;
+    }
+
     try {
       setLoading(true);
 
-      await register(form);
+      await register({
+        nombre: form.nombre.trim(),
+        matricula: form.matricula.trim(),
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+        rol: 'USER',
+      });
 
       Alert.alert(
         'Registro exitoso',
-        'Ya puedes iniciar sesión.',
+        'Tu cuenta se creó correctamente. Ya puedes iniciar sesión.',
         [
           {
             text: 'Aceptar',
@@ -84,6 +107,7 @@ export default function RegistroScreen({ navigation }) {
           onChangeText={(value) => handleChange('email', value)}
           placeholder="correo@ejemplo.com"
           keyboardType="email-address"
+          autoCapitalize="none"
         />
 
         <Input
@@ -94,14 +118,28 @@ export default function RegistroScreen({ navigation }) {
           secureTextEntry
         />
 
+        <Input
+          label="Confirmar contraseña"
+          value={form.confirmPassword}
+          onChangeText={(value) =>
+            handleChange('confirmPassword', value)
+          }
+          placeholder="Repite tu contraseña"
+          secureTextEntry
+        />
+
         <Button
           title={loading ? 'Registrando...' : 'Crear cuenta'}
           onPress={handleRegister}
           disabled={loading}
         />
 
-        <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-          <Text style={styles.link}>Volver al inicio de sesión</Text>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('Login')}
+        >
+          <Text style={styles.link}>
+            Volver al inicio de sesión
+          </Text>
         </TouchableOpacity>
       </View>
     </Screen>

@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
@@ -10,14 +11,11 @@ import LoginScreen from '../screens/LoginScreen';
 import RegistroScreen from '../screens/RegistroScreen';
 import InventarioScreen from '../screens/InventarioScreen';
 import MisPrestamosScreen from '../screens/MisPrestamosScreen';
-import AdminScreen from '../screens/AdminScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 function MainTabs() {
-  const { user, logout } = useAuth();
-
   return (
     <Tab.Navigator
       screenOptions={{
@@ -38,13 +36,6 @@ function MainTabs() {
         component={MisPrestamosScreen}
       />
 
-      {user?.rol === 'ADMIN' && (
-        <Tab.Screen
-          name="Administración"
-          component={AdminScreen}
-        />
-      )}
-
       <Tab.Screen
         name="Cerrar sesión"
         component={LogoutScreen}
@@ -64,7 +55,13 @@ function LogoutScreen() {
   }, []);
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+    <View
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+    >
       <ActivityIndicator size="large" color="#2563eb" />
     </View>
   );
@@ -75,7 +72,13 @@ export default function AppNavigator() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <View
+        style={{
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
         <ActivityIndicator size="large" color="#2563eb" />
       </View>
     );

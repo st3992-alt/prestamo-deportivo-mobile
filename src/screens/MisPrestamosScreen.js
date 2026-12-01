@@ -10,7 +10,6 @@ import {
 
 import { useFocusEffect } from '@react-navigation/native';
 import { apiFetch } from '../services/api';
-import Button from '../components/Button';
 
 export default function MisPrestamosScreen() {
   const [loans, setLoans] = useState([]);
@@ -22,11 +21,7 @@ export default function MisPrestamosScreen() {
 
       const response = await apiFetch('/api/sports/loans');
 
-      setLoans(
-        Array.isArray(response)
-          ? response
-          : response.loans || []
-      );
+      setLoans(Array.isArray(response) ? response : []);
     } catch (error) {
       Alert.alert('Error', error.message);
     } finally {
@@ -40,50 +35,45 @@ export default function MisPrestamosScreen() {
     }, [cargarPrestamos])
   );
 
-  async function devolverPrestamo(id) {
-    try {
-      await apiFetch(`/api/sports/loans/${id}/return`, {
-        method: 'PATCH',
-      });
-
-      Alert.alert('Éxito', 'Devolución registrada correctamente.');
-
-      cargarPrestamos();
-    } catch (error) {
-      Alert.alert('Error', error.message);
-    }
-  }
-
   function renderItem({ item }) {
-    const id = item._id || item.id;
-    const estado = item.estado || item.status;
-
     return (
       <View style={styles.card}>
         <Text style={styles.name}>
-          {item.item?.nombre ||
-            item.item?.name ||
-            item.nombreMaterial ||
-            'Préstamo'}
+          {item.item || 'Material no disponible'}
         </Text>
 
-        <Text>Estado: {estado || 'No especificado'}</Text>
-
-        <Text>
-          Fecha:{' '}
-          {item.fechaSolicitud
-            ? new Date(item.fechaSolicitud).toLocaleDateString()
-            : item.createdAt
-              ? new Date(item.createdAt).toLocaleDateString()
-              : 'No disponible'}
+        <Text style={styles.detail}>
+          Código: {item.codigo || 'No disponible'}
         </Text>
 
-        {estado === 'APROBADO' && (
-          <Button
-            title="Registrar devolución"
-            onPress={() => devolverPrestamo(id)}
-          />
-        )}
+        <Text style={styles.detail}>
+          Deporte: {item.deporte || 'No disponible'}
+        </Text>
+
+        <Text style={styles.detail}>
+          Cantidad: {item.cantidad}
+        </Text>
+
+        <Text style={styles.detail}>
+          Actividad: {item.canchaOActividad || 'No especificada'}
+        </Text>
+
+        <Text style={styles.detail}>
+          Hora de salida: {item.horaSalida
+            ? new Date(item.horaSalida).toLocaleString()
+            : 'No disponible'}
+        </Text>
+
+        <Text
+          style={[
+            styles.status,
+            item.estatus === 'ACTIVO'
+              ? styles.active
+              : styles.finished,
+          ]}
+        >
+          Estado: {item.estatus || 'No especificado'}
+        </Text>
       </View>
     );
   }
@@ -97,7 +87,7 @@ export default function MisPrestamosScreen() {
       ) : (
         <FlatList
           data={loans}
-          keyExtractor={(item) => String(item._id || item.id)}
+          keyExtractor={(item) => String(item.loanId)}
           renderItem={renderItem}
           ListEmptyComponent={
             <Text>No tienes préstamos registrados.</Text>
@@ -137,5 +127,19 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#172554',
     marginBottom: 10,
+  },
+  detail: {
+    color: '#475569',
+    marginBottom: 7,
+  },
+  status: {
+    fontWeight: 'bold',
+    marginTop: 8,
+  },
+  active: {
+    color: '#2563eb',
+  },
+  finished: {
+    color: '#16a34a',
   },
 });

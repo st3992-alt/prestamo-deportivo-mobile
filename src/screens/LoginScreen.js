@@ -6,22 +6,22 @@ import {
   StyleSheet,
   Alert,
   TouchableOpacity,
+  ScrollView,
 } from 'react-native';
 
 import Input from '../components/Input';
 import Button from '../components/Button';
-import Screen from '../components/Screen';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginScreen({ navigation }) {
-  const [matricula, setMatricula] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
   const { login } = useAuth();
 
   async function handleLogin() {
-    if (!matricula.trim() || !password.trim()) {
+    if (!email.trim() || !password.trim()) {
       Alert.alert('Atención', 'Completa todos los campos.');
       return;
     }
@@ -30,7 +30,7 @@ export default function LoginScreen({ navigation }) {
       setLoading(true);
 
       await login({
-        matricula,
+        email: email.trim().toLowerCase(),
         password,
       });
     } catch (error) {
@@ -41,7 +41,11 @@ export default function LoginScreen({ navigation }) {
   }
 
   return (
-    <Screen>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+    >
       <View style={styles.card}>
         <Text style={styles.title}>Inicio de sesión</Text>
 
@@ -50,10 +54,13 @@ export default function LoginScreen({ navigation }) {
         </Text>
 
         <Input
-          label="Matrícula"
-          value={matricula}
-          onChangeText={setMatricula}
-          placeholder="Ingresa tu matrícula"
+          label="Correo electrónico"
+          value={email}
+          onChangeText={setEmail}
+          placeholder="Ingresa tu correo electrónico"
+          keyboardType="email-address"
+          containerStyle={styles.inputContainer}
+          labelStyle={styles.label}
         />
 
         <Input
@@ -62,48 +69,77 @@ export default function LoginScreen({ navigation }) {
           onChangeText={setPassword}
           placeholder="Ingresa tu contraseña"
           secureTextEntry
+          containerStyle={styles.inputContainer}
+          labelStyle={styles.label}
         />
 
         <Button
           title={loading ? 'Ingresando...' : 'Iniciar sesión'}
           onPress={handleLogin}
           disabled={loading}
+          buttonStyle={styles.button}
         />
 
         <TouchableOpacity
           onPress={() => navigation.navigate('Registro')}
+          activeOpacity={0.7}
         >
           <Text style={styles.link}>
             ¿No tienes cuenta? Regístrate
           </Text>
         </TouchableOpacity>
       </View>
-    </Screen>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#f1f5f9',
+  },
+  container: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    padding: 8,
+  },
   card: {
+    width: '100%',
     backgroundColor: '#fff',
-    padding: 25,
-    borderRadius: 14,
+    paddingHorizontal: 28,
+    paddingVertical: 30,
+    borderRadius: 15,
   },
   title: {
-    fontSize: 25,
+    fontSize: 27,
     fontWeight: 'bold',
     color: '#172554',
     textAlign: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   subtitle: {
-    textAlign: 'center',
+    fontSize: 15,
     color: '#64748b',
-    marginBottom: 25,
+    textAlign: 'center',
+    marginBottom: 30,
+  },
+  inputContainer: {
+    marginBottom: 18,
+  },
+  label: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 8,
+  },
+  button: {
+    marginTop: 8,
   },
   link: {
-    color: '#2563eb',
+    color: '#2860e9',
     textAlign: 'center',
-    marginTop: 22,
-    fontWeight: '600',
+    marginTop: 25,
+    fontSize: 15,
+    fontWeight: 'bold',
   },
 });

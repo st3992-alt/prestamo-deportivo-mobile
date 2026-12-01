@@ -15,6 +15,10 @@ export async function apiFetch(endpoint, options = {}) {
     throw new Error('No se ha configurado la URL de la API.');
   }
 
+  if (!APP_TOKEN) {
+    throw new Error('No se ha configurado el token de la aplicación.');
+  }
+
   const userToken = await SecureStore.getItemAsync('user_jwt_token');
 
   const response = await fetch(`${API_URL}${endpoint}`, {
@@ -29,32 +33,49 @@ export async function apiFetch(endpoint, options = {}) {
     },
   });
 
-  if (response.status === 401) {
-    await SecureStore.deleteItemAsync('user_jwt_token');
-    await SecureStore.deleteItemAsync('user_data');
+  const responseText = await response.text();
 
-    if (unauthorizedHandler) {
-      unauthorizedHandler();
-    }
+  let responseData = {};
 
-    throw new Error('Tu sesión expiró. Inicia sesión nuevamente.');
-  }
-
-  if (response.status === 403) {
-    throw new Error('No tienes permisos para realizar esta acción.');
+  try {
+    responseData = responseText ? JSON.parse(responseText) : {};
+  } catch {
+    responseData = { message: responseText };
   }
 
   if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
+    const serverMessage = [
+  responseData.message,
+  responseData.error,
+  responseData.errors
+    ? JSON.stringify(responseData.errors)
+    : null,
+  responseData.details
+    ? JSON.stringify(responseData.details)
+    : null,
+]
+  .filter(Boolean)
+  .join(' | ');
+
+    if (response.status === 401) {
+      await SecureStore.deleteItemAsync('user_jwt_token');
+      await SecureStore.deleteItemAsync('user_data');
+
+      if (unauthorizedHandler) {
+        unauthorizedHandler();
+      }
+    }
+
+    const message = typeof serverMessage === 'string'
+      ? serverMessage
+      : serverMessage
+        ? JSON.stringify(serverMessage)
+        : 'El servidor no proporcionó detalles del error.';
 
     throw new Error(
-      errorData.message || `Error en la solicitud: ${response.status}`
+      `Error ${response.status}: ${message}`
     );
   }
 
-  if (response.status === 204) {
-    return null;
-  }
-
-  return response.json();
+  return responseData;
 }

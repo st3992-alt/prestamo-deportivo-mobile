@@ -1,6 +1,7 @@
+
 {
   "expo": {
-    "name": "prestamo-mobile-app",
+    "name": "Préstamo Deportivo",
     "slug": "prestamo-mobile-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,6 +11,8 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.equipob2.prestamodeportivo",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -22,6 +25,11 @@
     },
     "plugins": [
       "expo-secure-store"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "3fec9dda-461c-48c1-a523-c7ac73638369"
+      }
+    }
   }
 }

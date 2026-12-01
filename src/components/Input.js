@@ -8,19 +8,26 @@ export default function Input({
   placeholder,
   secureTextEntry = false,
   keyboardType = 'default',
+  autoCapitalize = 'none',
+  containerStyle,
+  labelStyle,
+  inputStyle,
 }) {
   return (
-    <View style={styles.container}>
-      <Text style={styles.label}>{label}</Text>
+    <View style={[styles.container, containerStyle]}>
+      <Text style={[styles.label, labelStyle]}>
+        {label}
+      </Text>
 
       <TextInput
-        style={styles.input}
+        style={[styles.input, inputStyle]}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
+        placeholderTextColor="#888"
         secureTextEntry={secureTextEntry}
         keyboardType={keyboardType}
-        autoCapitalize="none"
+        autoCapitalize={autoCapitalize}
       />
     </View>
   );
@@ -39,11 +46,13 @@ const styles = StyleSheet.create({
   },
   input: {
     width: '100%',
-    padding: 13,
+    height: 54,
+    paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
+    borderColor: '#d6d6d6',
+    borderRadius: 10,
     backgroundColor: '#fff',
-    fontSize: 15,
+    fontSize: 16,
+    color: '#333',
   },
 });
